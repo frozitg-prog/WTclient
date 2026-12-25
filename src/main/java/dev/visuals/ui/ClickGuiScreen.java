@@ -11,6 +11,8 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.Objects;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -31,6 +33,7 @@ public final class ClickGuiScreen extends Screen {
     private Module bindingModule;
     private int listX, listY, listW, listH;
     private int searchY;
+    private float animationTime;
 
     public ClickGuiScreen() {
         super(Component.literal("Visuals Client"));
@@ -54,11 +57,11 @@ public final class ClickGuiScreen extends Screen {
         int x = (width - panelW) / 2;
         int y = (height - panelH) / 2;
 
-        g.fill(x - 3, y - 2, x + panelW + 4, y + panelH + 5, 0x55000000);
-        g.fill(x, y, x + panelW, y + panelH, BG);
-        g.fill(x, y, x + 150, y + panelH, PANEL);
-        g.fill(x, y, x + panelW, y + 2, BLUE);
-        g.fill(x + 150, y + 2, x + panelW, y + 3, 0xFF24446F);
+        UiRender2D.glow(g, x, y, panelW, panelH, 14, 0xFF376DFF);
+        UiRender2D.verticalGradient(g, x, y, panelW, panelH, 12, 0xF014203B, 0xF0081021);
+        UiRender2D.roundedRect(g, x, y, 150, panelH, 12, 0xF0111B31);
+        UiRender2D.horizontalGradient(g, x + 12, y, panelW - 24, 3, 0xFF4D83FF, 0xFF9A63FF);
+        g.fill(x + 150, y + 3, x + panelW - 12, y + 4, 0xFF24446F);
 
         g.drawString(font, "VISUALS", x + 18, y + 17, TEXT, false);
         g.drawString(font, "CLIENT", x + 18, y + 30, CYAN, false);
@@ -69,8 +72,10 @@ public final class ClickGuiScreen extends Screen {
             boolean active = selected == category;
             int ty = tabY + category.ordinal() * 38;
             if (active) {
-                g.fill(x + 10, ty - 7, x + 140, ty + 22, 0xFF203A68);
-                g.fill(x + 10, ty - 7, x + 13, ty + 22, BLUE);
+                UiRender2D.glow(g, x + 10, ty - 7, 130, 29, 7, 0xFF4D83FF);
+                UiRender2D.verticalGradient(g, x + 10, ty - 7, 130, 29, 7,
+                        0xFF294A80, 0xFF182D51);
+                UiRender2D.roundedRect(g, x + 10, ty - 7, 3, 29, 2, BLUE);
             }
             g.drawString(font, category.title(), x + 23, ty, active ? TEXT : MUTED, false);
             g.drawString(font, category == Category.MISC ? "✦" : "•",
@@ -93,15 +98,19 @@ public final class ClickGuiScreen extends Screen {
         int maxScroll = Math.max(0, visible.size() * rowH - listH);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
 
-        g.fill(listX, listY, listX + listW, listY + listH, 0xAA0A1426);
+        UiRender2D.roundedRect(g, listX, listY, listW, listH, 9, 0xAA081326);
         g.enableScissor(listX, listY, listX + listW, listY + listH);
         for (int i = 0; i < visible.size(); i++) {
             Module module = visible.get(i);
             int ry = listY + i * rowH - scroll;
             if (ry + rowH < listY || ry > listY + listH) continue;
 
-            g.fill(listX + 5, ry + 3, listX + listW - 5, ry + 33,
-                    module.enabled() ? 0xFF172E55 : PANEL_2);
+            boolean hovered = mouseX >= listX + 5 && mouseX <= listX + listW - 5
+                    && mouseY >= ry + 3 && mouseY <= ry + 33;
+            int cardTop = module.enabled() ? 0xFF254D82 : (hovered ? 0xFF233653 : 0xFF17243B);
+            int cardBottom = module.enabled() ? 0xFF172D50 : 0xFF111D31;
+            if (module.enabled()) UiRender2D.glow(g, listX + 5, ry + 3, listW - 10, 30, 7, 0xFF3D79FF);
+            UiRender2D.verticalGradient(g, listX + 5, ry + 3, listW - 10, 30, 7, cardTop, cardBottom);
             g.drawString(font, module.name(), listX + 14, ry + 8,
                     module.enabled() ? TEXT : 0xFFD6DFF0, false);
             g.drawString(font, ModuleManager.bindName(module.keybind()),
@@ -109,14 +118,17 @@ public final class ClickGuiScreen extends Screen {
 
             int sx = listX + listW - 48;
             int sy = ry + 12;
-            g.fill(sx, sy, sx + 31, sy + 12, module.enabled() ? BLUE : 0xFF34425B);
-            g.fill(sx + (module.enabled() ? 19 : 2), sy + 2,
-                    sx + (module.enabled() ? 29 : 12), sy + 10, 0xFFF5F8FF);
+            UiRender2D.roundedRect(g, sx, sy, 31, 12, 6,
+                    module.enabled() ? 0xFF5B91FF : 0xFF3A4964);
+            UiRender2D.roundedRect(g, sx + (module.enabled() ? 19 : 2), sy + 2,
+                    10, 8, 4, 0xFFF5F8FF);
         }
         g.disableScissor();
 
-        g.fill(listX, searchY, listX + listW, searchY + 27, 0xFF111D33);
-        g.fill(listX, searchY, listX + listW, searchY + 1, 0xFF314A70);
+        UiRender2D.verticalGradient(g, listX, searchY, listW, 27, 7,
+                0xFF1A2B48, 0xFF101A2D);
+        UiRender2D.horizontalGradient(g, listX + 8, searchY, listW - 16, 1,
+                0xFF4D83FF, 0xFF8A61E8);
         String shownSearch = search.isEmpty() ? "Search modules..." : search;
         g.drawString(font, shownSearch, listX + 10, searchY + 9,
                 search.isEmpty() ? MUTED : TEXT, false);
@@ -133,9 +145,10 @@ public final class ClickGuiScreen extends Screen {
     private void drawModal(GuiGraphics g, String title, String line, String hint) {
         int w = 260, h = 88;
         int x = (width - w) / 2, y = (height - h) / 2;
-        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xAA000000);
-        g.fill(x, y, x + w, y + h, 0xFF111D34);
-        g.fill(x, y, x + w, y + 2, BLUE);
+        UiRender2D.glow(g, x, y, w, h, 10, 0xFF4D83FF);
+        UiRender2D.verticalGradient(g, x, y, w, h, 10, 0xFF1C3154, 0xFF0D1729);
+        UiRender2D.horizontalGradient(g, x + 10, y, w - 20, 2,
+                0xFF4D83FF, 0xFF9A63FF);
         g.drawCenteredString(font, title, width / 2, y + 13, TEXT);
         g.drawCenteredString(font, line, width / 2, y + 36, MUTED);
         g.drawCenteredString(font, hint, width / 2, y + 58, CYAN);
