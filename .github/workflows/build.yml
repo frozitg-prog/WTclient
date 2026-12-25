@@ -18,8 +18,8 @@ jobs:
         run: |
           unzip -q VisualsClient-1.21.11-starter.zip
           test -f VisualsClient-1.21.11/build.gradle
-          # Minecraft 1.21.11 is obfuscated and requires Loom remapping.
-          sed -i "s/net.fabricmc.fabric-loom/net.fabricmc.fabric-loom-remap/" VisualsClient-1.21.11/build.gradle
+          # The project targets the unobfuscated 1.21.11 distribution.
+          sed -i "s/net.fabricmc.fabric-loom/net.fabricmc.fabric-loom-no-remap/" VisualsClient-1.21.11/build.gradle
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
