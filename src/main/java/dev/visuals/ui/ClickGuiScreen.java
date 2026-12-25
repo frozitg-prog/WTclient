@@ -5,6 +5,9 @@ import dev.visuals.module.Module;
 import dev.visuals.module.ModuleManager;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -51,7 +54,6 @@ public final class ClickGuiScreen extends Screen {
         int x = (width - panelW) / 2;
         int y = (height - panelH) / 2;
 
-        // Soft shadow and layered panels.
         g.fill(x - 3, y - 2, x + panelW + 4, y + panelH + 5, 0x55000000);
         g.fill(x, y, x + panelW, y + panelH, BG);
         g.fill(x, y, x + 150, y + panelH, PANEL);
@@ -113,7 +115,6 @@ public final class ClickGuiScreen extends Screen {
         }
         g.disableScissor();
 
-        // Search field stays below the scrollable module list.
         g.fill(listX, searchY, listX + listW, searchY + 27, 0xFF111D33);
         g.fill(listX, searchY, listX + listW, searchY + 1, 0xFF314A70);
         String shownSearch = search.isEmpty() ? "Search modules..." : search;
@@ -153,9 +154,12 @@ public final class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
+
         if (bindingModule != null) {
-            if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) return true;
             bindingModule.setKeybind(-100 - button);
             bindingModule = null;
             return true;
@@ -190,7 +194,7 @@ public final class ClickGuiScreen extends Screen {
         if (mouseX >= listX && mouseX <= listX + listW && mouseY >= searchY && mouseY <= searchY + 27) {
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubled);
     }
 
     @Override
@@ -205,18 +209,20 @@ public final class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
+    public boolean charTyped(CharacterEvent event) {
         if (bindingModule != null) return true;
+        int codePoint = event.codepoint();
         if (!Character.isISOControl(codePoint)) {
-            search += codePoint;
+            search += new String(Character.toChars(codePoint));
             scroll = 0;
             return true;
         }
-        return super.charTyped(codePoint, modifiers);
+        return super.charTyped(event);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
+        int keyCode = event.key();
         if (bindingModule != null) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) bindingModule.setKeybind(-1);
             else bindingModule.setKeybind(keyCode);
@@ -232,7 +238,7 @@ public final class ClickGuiScreen extends Screen {
             scroll = 0;
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
