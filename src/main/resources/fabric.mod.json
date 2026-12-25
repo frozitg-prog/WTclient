@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "visuals",
+  "version": "${version}",
+  "name": "Visuals Client",
+  "description": "A blue-white client GUI foundation with a small starter module set.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.visuals.VisualsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "vulkanmod": ">=0.6.8"
+  }
+}
