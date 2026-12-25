@@ -11,8 +11,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.Objects;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -50,6 +48,7 @@ public final class ClickGuiScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        animationTime += delta;
         g.fill(0, 0, width, height, 0x99030A16);
 
         int panelW = Math.min(620, width - 36);
@@ -57,10 +56,12 @@ public final class ClickGuiScreen extends Screen {
         int x = (width - panelW) / 2;
         int y = (height - panelH) / 2;
 
+        int pulse = (int) (Math.sin(animationTime * 0.045f) * 18);
+        int accent = 0xFF000000 | ((77 + pulse) << 16) | ((131 - pulse / 2) << 8) | 255;
         UiRender2D.glow(g, x, y, panelW, panelH, 14, 0xFF376DFF);
         UiRender2D.verticalGradient(g, x, y, panelW, panelH, 12, 0xF014203B, 0xF0081021);
         UiRender2D.roundedRect(g, x, y, 150, panelH, 12, 0xF0111B31);
-        UiRender2D.horizontalGradient(g, x + 12, y, panelW - 24, 3, 0xFF4D83FF, 0xFF9A63FF);
+        UiRender2D.horizontalGradient(g, x + 12, y, panelW - 24, 3, accent, 0xFF9A63FF);
         g.fill(x + 150, y + 3, x + panelW - 12, y + 4, 0xFF24446F);
 
         g.drawString(font, "VISUALS", x + 18, y + 17, TEXT, false);
