@@ -51,8 +51,8 @@ public final class UiRender2D {
         for (int layer = 4; layer >= 1; layer--) {
             int alpha = Math.max(2, 15 - layer * 3);
             int glowColor = (alpha << 24) | (color & 0x00FFFFFF);
-            roundedRect(g, x - layer * 2, y - layer * 2,
-                    width + layer * 4, height + layer * 4, radius + layer * 2, glowColor);
+            g.fill(x - layer * 2, y - layer * 2,
+                    x + width + layer * 2, y + height + layer * 2, glowColor);
         }
     }
 
